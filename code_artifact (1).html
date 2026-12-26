@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#115e59">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="املاک نهاوند">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Cpath d='M50 20L18 46h9v32h16V58h14v20h16V46h9L50 20z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <title>مدیریت فایل املاک نهاوند</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Vazirmatn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f4f6f8;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-brand-800 text-white shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                    <i class="fa-solid fa-house-chimney text-lg text-brand-100"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base leading-tight">مدیریت فایل املاک نهاوند</h1>
+                    <p class="text-[11px] text-brand-100/90" id="header-stats">در حال بارگذاری...</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openSmartImportModal()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="ورود هوشمند متن آگهی">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>ورود هوشمند</span>
+                </button>
+                <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="تنظیمات و پشتیبان‌گیری">
+                    <i class="fa-solid fa-gear text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-3xl mx-auto px-3.5 pt-3.5">
+        
+        <!-- Search & Filter Bar -->
+        <section class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 mb-4">
+            <div class="flex gap-2">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="renderProperties()" placeholder="جستجو در عنوان، محله، شماره یا یادداشت..." 
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 pr-10 pl-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                </div>
+                <button onclick="toggleFilterPanel()" id="filterToggleBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-sm font-medium flex items-center gap-1.5 transition shrink-0">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span class="hidden sm:inline">فیلتر</span>
+                </button>
+            </div>
+
+            <!-- Collapsible Advanced Filters -->
+            <div id="filterPanel" class="hidden mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">محله / خیابان</label>
+                    <select id="filterNeighborhood" onchange="renderProperties()" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">همه محله‌ها</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">نوع ملک</label>
+                    <select id="filterPropertyType" onchange="renderProperties()" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">همه</option>
+                        <option value="آپارتمان">آپارتمان</option>
+                        <option value="ویلایی">ویلایی / حیاط‌دار</option>
+                        <option value="زمین">زمین</option>
+                        <option value="مغازه">مغازه / تجاری</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">تعداد خواب</label>
+                    <select id="filterRooms" onchange="renderProperties()" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">فرقی ندارد</option>
+                        <option value="0">بدون خواب</option>
+                        <option value="1">۱ خواب</option>
+                        <option value="2">۲ خواب</option>
+                        <option value="3">۳ خواب به بالا</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">وضعیت فایل</label>
+                    <select id="filterStatus" onchange="renderProperties()" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="فعال">فعال</option>
+                        <option value="در حال مذاکره">در حال مذاکره</option>
+                        <option value="معامله شده">معامله شده</option>
+                    </select>
+                </div>
+                <div class="col-span-2 sm:col-span-3">
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">حداکثر قیمت / رهن (تومان)</label>
+                    <input type="number" id="filterMaxPrice" oninput="renderProperties()" placeholder="مثلاً: 10500000000" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-2 px-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="col-span-2 sm:col-span-1 flex items-end">
+                    <button onclick="resetFilters()" class="w-full py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-medium transition">
+                        پاک کردن فیلترها
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Properties List -->
+        <section id="propertiesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Cards rendered by JS -->
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-14 px-4">
+            <div class="w-16 h-16 rounded-full bg-slate-200/70 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-regular fa-folder-open text-2xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-700 mb-1">هیچ فایلی پیدا نشد</h3>
+            <p class="text-xs text-slate-500 mb-4">فیلترها را تغییر دهید یا فایل جدیدی ثبت کنید.</p>
+            <button onclick="openAddModal()" class="px-4 py-2.5 rounded-xl bg-brand-700 text-white text-sm font-medium shadow-sm hover:bg-brand-800 transition">
+                <i class="fa-solid fa-plus ml-1"></i> ثبت اولین فایل
+            </button>
+        </div>
+    </main>
+
+    <!-- Floating Action Button (FAB) -->
+    <button onclick="openAddModal()" class="fixed bottom-20 left-4 z-40 w-14 h-14 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white shadow-lg shadow-brand-600/35 flex items-center justify-center transition" title="ثبت فایل جدید">
+        <i class="fa-solid fa-plus text-2xl"></i>
+    </button>
+
+    <!-- Bottom Navigation Bar (Android Style) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+        <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
+            <button onclick="setDealTab('all')" id="tab-all" class="nav-tab flex flex-col items-center justify-center gap-1 text-brand-700 font-semibold transition">
+                <i class="fa-solid fa-layer-group text-lg"></i>
+                <span class="text-[11px]">همه فایل‌ها</span>
+            </button>
+            <button onclick="setDealTab('فروش')" id="tab-فروش" class="nav-tab flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
+                <i class="fa-solid fa-tags text-lg"></i>
+                <span class="text-[11px]">خرید و فروش</span>
+            </button>
+            <button onclick="setDealTab('رهن و اجاره')" id="tab-رهن و اجاره" class="nav-tab flex flex-col items-center justify-center gap-1 text-slate-400 font-medium transition">
+                <i class="fa-solid fa-key text-lg"></i>
+                <span class="text-[11px]">رهن و اجاره</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Smart Import Modal -->
+    <div id="smartImportModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base text-slate-800">ورود هوشمند متن آگهی</h2>
+                        <p class="text-[11px] text-slate-500">متن خام دیوار یا خلاصه‌شده را اینجا پیست کنید</p>
+                    </div>
+                </div>
+                <button onclick="closeSmartImportModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <textarea id="smartImportText" rows="7" placeholder="مثال:
+عنوان آگهی: آپارتمان تک‌واحدی نوساز شهرک حیدری
+نوع معامله: خرید و فروش
+محله: شهرک حیدری، خیابان آبان
+متراژ: ۱۲۰
+اتاق: ۳
+سال ساخت: ۱۴۰۵
+طبقه: ۲ (انتخاب طبقه با شما)
+قیمت کل: ۱۰ میلیارد و ۲۰۰ میلیون تومان
+امکانات: آسانسور، پارکینگ اختصاصی، انباری
+منبع: املاک شهروند..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400 mb-3"></textarea>
+
+            <div class="flex gap-2">
+                <button onclick="parseAndFillForm()" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-bolt"></i> استخراج خودکار و پر کردن فرم
+                </button>
+                <button onclick="document.getElementById('smartImportText').value=''" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200 transition">
+                    پاک کردن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Edit Property Modal (Bottom Sheet on Mobile) -->
+    <div id="propertyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl animate-slide-up">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+                <h2 id="modalTitle" class="font-bold text-base text-slate-800">ثبت فایل جدید</h2>
+                <button onclick="closePropertyModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable Form) -->
+            <form id="propertyForm" onsubmit="saveProperty(event)" class="overflow-y-auto p-5 space-y-4 flex-1">
+                <input type="hidden" id="editId">
+
+                <!-- Deal Type Selector -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="dealType" value="فروش" checked onchange="togglePriceFields()" class="peer sr-only">
+                        <div class="py-2 text-center rounded-lg text-sm font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-brand-700 peer-checked:shadow-sm transition">
+                            خرید و فروش
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="dealType" value="رهن و اجاره" onchange="togglePriceFields()" class="peer sr-only">
+                        <div class="py-2 text-center rounded-lg text-sm font-semibold text-slate-500 peer-checked:bg-white peer-checked:text-amber-600 peer-checked:shadow-sm transition">
+                            رهن و اجاره
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Title -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">عنوان آگهی <span class="text-rose-500">*</span></label>
+                    <input type="text" id="fieldTitle" required placeholder="مثلاً: آپارتمان تک‌واحدی نوساز شهرک حیدری"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <!-- Property Type & Status -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">نوع ملک</label>
+                        <select id="fieldPropertyType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="آپارتمان">آپارتمان</option>
+                            <option value="ویلایی">ویلایی / حیاط‌دار</option>
+                            <option value="زمین">زمین</option>
+                            <option value="مغازه">مغازه / تجاری</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">وضعیت فایل</label>
+                        <select id="fieldStatus" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="فعال">فعال</option>
+                            <option value="در حال مذاکره">در حال مذاکره</option>
+                            <option value="معامله شده">معامله شده</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Neighborhood (Datalist for Nahavand) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">محله / خیابان در نهاوند <span class="text-rose-500">*</span></label>
+                    <input list="nahavandNeighborhoods" id="fieldNeighborhood" required placeholder="انتخاب یا تایپ نام محله..."
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <datalist id="nahavandNeighborhoods">
+                        <option value="شهرک حیدری، خیابان آبان"></option>
+                        <option value="خیابان آزادگان"></option>
+                        <option value="کوی طالقانی"></option>
+                        <option value="بلوار ولیعصر"></option>
+                        <option value="خیابان ابوذر"></option>
+                        <option value="کوی شهدا"></option>
+                        <option value="شهرک فرمانداری"></option>
+                        <option value="خیابان گلزار"></option>
+                        <option value="میدان شریعتی"></option>
+                        <option value="خیابان حافظ"></option>
+                        <option value="شهرک امیرکبیر"></option>
+                    </datalist>
+                </div>
+
+                <!-- Area, Rooms, Build Year, Floor -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">متراژ (متر) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="fieldArea" required min="1" placeholder="120"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">تعداد خواب</label>
+                        <select id="fieldRooms" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="0">بدون خواب</option>
+                            <option value="1">۱ خواب</option>
+                            <option value="2" selected>۲ خواب</option>
+                            <option value="3">۳ خواب</option>
+                            <option value="4">۴ خواب+</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">سال ساخت</label>
+                        <input type="text" id="fieldBuildYear" placeholder="مثلاً: 1405"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">طبقه</label>
+                        <input type="text" id="fieldFloor" placeholder="مثلاً: ۲"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <!-- Price Fields (Dynamic) -->
+                <div id="salePriceGroup">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">قیمت کل (تومان) <span class="text-rose-500">*</span></label>
+                    <input type="number" id="fieldTotalPrice" placeholder="مثلاً: 10200000000"
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div id="rentPriceGroup" class="hidden grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">مبلغ رهن (تومان) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="fieldDeposit" placeholder="مثلاً: 300000000"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">اجاره ماهیانه (تومان)</label>
+                        <input type="number" id="fieldRent" placeholder="مثلاً: 5000000"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <!-- Amenities -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">امکانات ملک</label>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs cursor-pointer">
+                            <input type="checkbox" id="amenityElevator" value="آسانسور" class="accent-brand-600"> آسانسور
+                        </label>
+                        <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs cursor-pointer">
+                            <input type="checkbox" id="amenityParking" value="پارکینگ اختصاصی" class="accent-brand-600"> پارکینگ اختصاصی
+                        </label>
+                        <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs cursor-pointer">
+                            <input type="checkbox" id="amenityStorage" value="انباری" class="accent-brand-600"> انباری
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Phone & Source -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">شماره مالک / آگهی‌دهنده</label>
+                        <input type="tel" id="fieldPhone" placeholder="0918..." dir="ltr"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">منبع فایل</label>
+                        <select id="fieldSource" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="دیوار">دیوار</option>
+                            <option value="املاک همکار">املاک همکار</option>
+                            <option value="مالک مستقیم">مالک مستقیم</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Image Upload -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">تصاویر ملک (از گالری گوشی)</label>
+                    <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 hover:bg-brand-50/50 hover:border-brand-400 cursor-pointer transition">
+                        <div class="flex flex-col items-center justify-center text-slate-500">
+                            <i class="fa-regular fa-images text-xl mb-1 text-brand-600"></i>
+                            <span class="text-xs font-medium">برای افزودن عکس لمس کنید (فشرده‌سازی خودکار)</span>
+                        </div>
+                        <input type="file" id="fieldImages" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden">
+                    </label>
+                    <div id="imagePreviewContainer" class="flex gap-2 overflow-x-auto pt-2.5 no-scrollbar"></div>
+                </div>
+
+                <!-- Public Description -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">متن کامل آگهی / توضیحات (برای مشتری)</label>
+                    <textarea id="fieldDescription" rows="3" placeholder="تک‌واحدی، خام، موقعیت عالی..."
+                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                </div>
+
+                <!-- Private Broker Note -->
+                <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3">
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-amber-800 mb-1.5">
+                        <i class="fa-solid fa-lock text-amber-600"></i>
+                        یادداشت محرمانه واسطه‌گر (فقط برای خودتان)
+                    </label>
+                    <textarea id="fieldPrivateNote" rows="2" placeholder="آدرس دفتر املاک، آیدی روبیکا، تخفیف مالک یا شرایط کمیسیون..."
+                        class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="pt-2 pb-4">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-lg shadow-brand-700/25 transition">
+                        ذخیره فایل
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Property Detail & Gallery Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl animate-slide-up overflow-hidden">
+            <div class="relative bg-slate-900 h-64 sm:h-72 shrink-0 flex items-center justify-center">
+                <img id="detailMainImage" src="" alt="تصویر ملک" class="w-full h-full object-cover">
+                <button onclick="closeDetailModal()" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-sm">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div id="detailBadges" class="absolute top-3 right-3 flex gap-1.5"></div>
+                <div id="detailThumbnails" class="absolute bottom-3 inset-x-3 flex gap-2 overflow-x-auto no-scrollbar"></div>
+            </div>
+
+            <div class="overflow-y-auto p-5 space-y-4 flex-1">
+                <div>
+                    <h2 id="detailTitle" class="font-bold text-lg text-slate-800 leading-snug mb-1"></h2>
+                    <p id="detailLocation" class="text-xs text-slate-500 flex items-center gap-1">
+                        <i class="fa-solid fa-location-dot text-brand-600"></i>
+                        <span></span>
+                    </p>
+                </div>
+
+                <!-- Price Box -->
+                <div id="detailPriceBox" class="bg-brand-50 border border-brand-100 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2"></div>
+
+                <!-- Quick Specs -->
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+                        <span class="block text-[10px] text-slate-400">متراژ</span>
+                        <span id="detailArea" class="font-bold text-xs text-slate-700"></span>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+                        <span class="block text-[10px] text-slate-400">خواب</span>
+                        <span id="detailRooms" class="font-bold text-xs text-slate-700"></span>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+                        <span class="block text-[10px] text-slate-400">ساخت</span>
+                        <span id="detailBuildYear" class="font-bold text-xs text-slate-700"></span>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+                        <span class="block text-[10px] text-slate-400">طبقه</span>
+                        <span id="detailFloor" class="font-bold text-xs text-slate-700"></span>
+                    </div>
+                </div>
+
+                <!-- Amenities -->
+                <div id="detailAmenities" class="flex flex-wrap gap-1.5"></div>
+
+                <!-- Description -->
+                <div>
+                    <h3 class="text-xs font-bold text-slate-500 mb-1.5">توضیحات آگهی</h3>
+                    <p id="detailDescription" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 rounded-xl p-3"></p>
+                </div>
+
+                <!-- Private Note -->
+                <div id="detailPrivateNoteWrapper" class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+                    <h3 class="text-xs font-bold text-amber-800 flex items-center gap-1.5 mb-1">
+                        <i class="fa-solid fa-lock text-amber-600"></i> یادداشت محرمانه شما
+                    </h3>
+                    <p id="detailPrivateNote" class="text-xs text-amber-900 leading-relaxed whitespace-pre-line"></p>
+                </div>
+            </div>
+
+            <!-- Sticky Action Footer -->
+            <div class="p-3.5 bg-white border-t border-slate-100 grid grid-cols-2 gap-2.5 shrink-0">
+                <a id="detailCallBtn" href="#" class="py-3 rounded-xl bg-brand-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm hover:bg-brand-800 transition">
+                    <i class="fa-solid fa-phone"></i> تماس با مالک
+                </a>
+                <button id="detailCopyBtn" class="py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-200 transition">
+                    <i class="fa-regular fa-copy"></i> کپی برای مشتری
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings & Backup Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-base text-slate-800">تنظیمات و پشتیبان‌گیری</h2>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                تمام اطلاعات روی حافظه مرورگر گوشی شما ذخیره می‌شوند. برای اطمینان، هر چند وقت یک‌بار فایل پشتیبان (JSON) دانلود کنید.
+            </p>
+            <div class="space-y-2.5">
+                <button onclick="exportBackup()" class="w-full py-3 rounded-xl bg-brand-700 text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-brand-800 transition">
+                    <i class="fa-solid fa-download"></i> دانلود فایل پشتیبان (JSON)
+                </button>
+                <label class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-slate-200 cursor-pointer transition">
+                    <i class="fa-solid fa-upload"></i> بازیابی اطلاعات از فایل
+                    <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl animate-fade-in">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i class="fa-regular fa-trash-can text-xl"></i>
+            </div>
+            <h3 class="font-bold text-slate-800 mb-1">حذف این فایل؟</h3>
+            <p class="text-xs text-slate-500 mb-4">این عملیات قابل بازگشت نیست.</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeDeleteModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">انصراف</button>
+                <button onclick="confirmDelete()" class="py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold">حذف شود</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-circle-check text-brand-400"></i>
+        <span id="toastMsg">انجام شد</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'nahavand_real_estate_files_v2';
+        let properties = [];
+        let currentTab = 'all';
+        let uploadedImages = [];
+        let deleteTargetId = null;
+
+        const FALLBACK_IMG = "https://placehold.co/600x400/e2e8f0/64748b?text=%D8%A8%D8%AF%D9%88%D9%86+%D8%AA%D8%B5%D9%88%DB%8C%D8%B1";
+
+        // Default sample listing from user's Divar ad
+        const SAMPLE_DATA = [
+            {
+                id: 'sample-heydari-1',
+                dealType: 'فروش',
+                propertyType: 'آپارتمان',
+                title: 'آپارتمان تک‌واحدی نوساز شهرک حیدری',
+                neighborhood: 'شهرک حیدری، خیابان آبان',
+                area: 120,
+                rooms: 3,
+                buildYear: '۱۴۰۵',
+                floor: '۲ (انتخاب طبقه با شما)',
+                totalPrice: 10200000000,
+                deposit: 0,
+                rent: 0,
+                amenities: ['آسانسور', 'پارکینگ اختصاصی', 'انباری'],
+                phone: '',
+                source: 'املاک همکار',
+                images: ['https://placehold.co/600x400/0f766e/ffffff?text=%D8%B4%D9%87%D8%B1%DA%A9+%D8%AD%DB%8C%D8%AF%D8%B1%DB%8C+%DB%B1%DB%B2%DB%B0+%D9%85%D8%AA%D8%B1'],
+                description: 'تک‌واحدی و خام، موقعیت عالی با دسترسی مناسب (محدوده بلوار خبرنگار و عرفان)\nقیمت هر متر: ۸۵ میلیون تومان',
+                privateNote: 'املاک شهروند (شهرک حیدری، بلوار ۹ دی ۸) - روبیکا: @amlakshahrvand1',
+                status: 'فعال',
+                createdAt: Date.now()
+            }
+        ];
+
+        window.onload = function() {
+            loadFromStorage();
+            populateNeighborhoodFilter();
+            renderProperties();
+        };
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    properties = JSON.parse(raw);
+                } else {
+                    properties = [...SAMPLE_DATA];
+                    saveToStorage();
+                }
+            } catch (e) {
+                properties = [...SAMPLE_DATA];
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(properties));
+            } catch (e) {
+                showToast('حافظه مرورگر پر شده است! لطفاً برخی عکس‌ها را کاهش دهید.');
+            }
+        }
+
+        function toEnglishDigits(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+        }
+
+        function formatPrice(num) {
+            if (!num || num == 0) return 'توافقی / رایگان';
+            const n = Number(num);
+            if (n >= 1000000000) {
+                const b = n / 1000000000;
+                return (Number.isInteger(b) ? b : b.toFixed(2).replace(/\.?0+$/, '')) + ' میلیارد تومان';
+            }
+            if (n >= 1000000) {
+                const m = n / 1000000;
+                return (Number.isInteger(m) ? m : m.toFixed(1).replace(/\.0$/, '')) + ' میلیون تومان';
+            }
+            return n.toLocaleString('fa-IR') + ' تومان';
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2800);
+        }
+
+        function populateNeighborhoodFilter() {
+            const select = document.getElementById('filterNeighborhood');
+            const currentVal = select.value;
+            const defaults = ['شهرک حیدری، خیابان آبان', 'خیابان آزادگان', 'کوی طالقانی', 'بلوار ولیعصر', 'خیابان ابوذر', 'کوی شهدا', 'شهرک فرمانداری', 'خیابان گلزار'];
+            const fromData = properties.map(p => p.neighborhood).filter(Boolean);
+            const unique = [...new Set([...defaults, ...fromData])];
+
+            select.innerHTML = '<option value="">همه محله‌ها</option>' +
+                unique.map(n => `<option value="${n}">${n}</option>`).join('');
+            select.value = currentVal;
+        }
+
+        function setDealTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('text-brand-700', 'font-semibold');
+                btn.classList.add('text-slate-400', 'font-medium');
+            });
+            const active = document.getElementById('tab-' + tab);
+            if (active) {
+                active.classList.remove('text-slate-400', 'font-medium');
+                active.classList.add('text-brand-700', 'font-semibold');
+            }
+            renderProperties();
+        }
+
+        function toggleFilterPanel() {
+            document.getElementById('filterPanel').classList.toggle('hidden');
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterNeighborhood').value = '';
+            document.getElementById('filterPropertyType').value = '';
+            document.getElementById('filterRooms').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterMaxPrice').value = '';
+            renderProperties();
+        }
+
+        function renderProperties() {
+            const search = document.getElementById('searchInput').value.trim().toLowerCase();
+            const neighborhood = document.getElementById('filterNeighborhood').value;
+            const propType = document.getElementById('filterPropertyType').value;
+            const rooms = document.getElementById('filterRooms').value;
+            const status = document.getElementById('filterStatus').value;
+            const maxPrice = Number(document.getElementById('filterMaxPrice').value) || 0;
+
+            const filtered = properties.filter(p => {
+                if (currentTab !== 'all' && p.dealType !== currentTab) return false;
+                if (neighborhood && p.neighborhood !== neighborhood) return false;
+                if (propType && p.propertyType !== propType) return false;
+                if (status && p.status !== status) return false;
+                if (rooms !== '') {
+                    const r = Number(rooms);
+                    if (r === 3 && Number(p.rooms) < 3) return false;
+                    if (r < 3 && Number(p.rooms) !== r) return false;
+                }
+                if (maxPrice > 0) {
+                    const priceToCheck = p.dealType === 'فروش' ? Number(p.totalPrice) : Number(p.deposit);
+                    if (priceToCheck > maxPrice) return false;
+                }
+                if (search) {
+                    const haystack = `${p.title} ${p.neighborhood} ${p.phone} ${p.description} ${p.privateNote} ${p.source}`.toLowerCase();
+                    if (!haystack.includes(search)) return false;
+                }
+                return true;
+            });
+
+            const totalCount = properties.length;
+            const activeCount = properties.filter(p => p.status === 'فعال').length;
+            document.getElementById('header-stats').innerText = `${totalCount} فایل ثبت‌شده (${activeCount} فعال)`;
+
+            const listEl = document.getElementById('propertiesList');
+            const emptyEl = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+
+            listEl.innerHTML = filtered.sort((a, b) => b.createdAt - a.createdAt).map(p => {
+                const imgSrc = (p.images && p.images.length > 0) ? p.images[0] : FALLBACK_IMG;
+                const dealBadge = p.dealType === 'فروش'
+                    ? 'bg-brand-600 text-white'
+                    : 'bg-amber-500 text-white';
+
+                let statusBadge = 'bg-emerald-100 text-emerald-700';
+                if (p.status === 'در حال مذاکره') statusBadge = 'bg-blue-100 text-blue-700';
+                if (p.status === 'معامله شده') statusBadge = 'bg-slate-200 text-slate-600';
+
+                const priceHtml = p.dealType === 'فروش'
+                    ? `<div class="font-extrabold text-brand-800 text-sm">${formatPrice(p.totalPrice)}</div>`
+                    : `<div class="flex flex-col text-xs">
+                         <span class="font-bold text-slate-800">رهن: ${formatPrice(p.deposit)}</span>
+                         <span class="text-slate-500">اجاره: ${p.rent > 0 ? formatPrice(p.rent) : 'کامل / بدون اجاره'}</span>
+                       </div>`;
+
+                const photoCount = p.images && p.images.length > 1
+                    ? `<span class="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded-full backdrop-blur-sm"><i class="fa-regular fa-images ml-1"></i>${p.images.length}</span>`
+                    : '';
+
+                return `
+                <article class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col hover:shadow-md transition">
+                    <div class="relative h-44 bg-slate-200 cursor-pointer" onclick="openDetailModal('${p.id}')">
+                        <img src="${imgSrc}" onerror="this.src='${FALLBACK_IMG}'" alt="${p.title}" class="w-full h-full object-cover">
+                        <span class="absolute top-2.5 right-2.5 text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-sm ${dealBadge}">${p.dealType}</span>
+                        <span class="absolute top-2.5 left-2.5 text-[10px] font-bold px-2 py-0.5 rounded-md ${statusBadge}">${p.status}</span>
+                        ${photoCount}
+                    </div>
+                    <div class="p-3.5 flex-1 flex flex-col">
+                        <h3 onclick="openDetailModal('${p.id}')" class="font-bold text-slate-800 text-sm leading-snug mb-1 cursor-pointer line-clamp-2">${p.title}</h3>
+                        <p class="text-[11px] text-slate-500 mb-2.5 flex flex-wrap items-center gap-1">
+                            <i class="fa-solid fa-location-dot text-brand-600"></i> ${p.neighborhood}
+                            <span class="mx-0.5 text-slate-300">•</span>
+                            ${p.area} متر
+                            <span class="mx-0.5 text-slate-300">•</span>
+                            ${p.rooms > 0 ? p.rooms + ' خواب' : 'بدون خواب'}
+                        </p>
+                        
+                        <div class="mb-3 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            ${priceHtml}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">${p.source}</span>
+                        </div>
+
+                        ${p.privateNote ? `
+                            <div class="mb-3 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-100 text-[11px] text-amber-800 line-clamp-1">
+                                <i class="fa-solid fa-lock text-amber-500 ml-1"></i> ${p.privateNote}
+                            </div>
+                        ` : ''}
+
+                        <div class="mt-auto grid grid-cols-4 gap-1.5 pt-1">
+                            ${p.phone ? `
+                            <a href="tel:${p.phone}" class="col-span-2 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-brand-800 transition">
+                                <i class="fa-solid fa-phone"></i> تماس
+                            </a>` : `
+                            <button onclick="openDetailModal('${p.id}')" class="col-span-2 py-2 rounded-xl bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-brand-800 transition">
+                                <i class="fa-regular fa-eye"></i> جزئیات
+                            </button>`}
+                            <button onclick="copyForCustomer('${p.id}')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold flex items-center justify-center hover:bg-slate-200 transition" title="کپی مشخصات تمیز برای مشتری">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <div class="flex gap-1">
+                                <button onclick="openEditModal('${p.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 text-blue-600 text-xs flex items-center justify-center hover:bg-blue-50 transition" title="ویرایش">
+                                    <i class="fa-regular fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="askDelete('${p.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 text-rose-600 text-xs flex items-center justify-center hover:bg-rose-50 transition" title="حذف">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        // ========== SMART IMPORT LOGIC ==========
+        function openSmartImportModal() {
+            document.getElementById('smartImportModal').classList.remove('hidden');
+        }
+
+        function closeSmartImportModal() {
+            document.getElementById('smartImportModal').classList.add('hidden');
+        }
+
+        function parsePersianMoney(text) {
+            if (!text) return 0;
+            const clean = toEnglishDigits(text).replace(/,/g, '');
+            // Check "X میلیارد و Y میلیون"
+            const bMatch = clean.match(/(\d+(?:\.\d+)?)\s*میلیارد/);
+            const mMatch = clean.match(/(\d+(?:\.\d+)?)\s*میلیون/);
+            let total = 0;
+            if (bMatch || mMatch) {
+                if (bMatch) total += parseFloat(bMatch[1]) * 1000000000;
+                if (mMatch) total += parseFloat(mMatch[1]) * 1000000;
+                return Math.round(total);
+            }
+            // Fallback raw number
+            const numMatch = clean.match(/(\d{5,})/);
+            return numMatch ? Number(numMatch[1]) : 0;
+        }
+
+        function parseAndFillForm() {
+            const raw = document.getElementById('smartImportText').value.trim();
+            if (!raw) {
+                showToast('لطفاً ابتدا متن آگهی را وارد کنید');
+                return;
+            }
+            const text = toEnglishDigits(raw);
+
+            // Reset & open Add modal
+            openAddModal();
+
+            // Deal type
+            if (/رهن|اجاره|ودیعه/.test(text) && !/خرید و فروش/.test(text)) {
+                document.querySelector('input[name="dealType"][value="رهن و اجاره"]').checked = true;
+            } else {
+                document.querySelector('input[name="dealType"][value="فروش"]').checked = true;
+            }
+            togglePriceFields();
+
+            // Title
+            const titleMatch = raw.match(/(?:عنوان(?:\s*آگهی)?)\s*[:：]\s*(.+)/);
+            if (titleMatch) {
+                document.getElementById('fieldTitle').value = titleMatch[1].replace(/\*/g, '').trim();
+            } else {
+                const firstLine = raw.split('\n')[0].replace(/[*#>•-]/g, '').trim();
+                document.getElementById('fieldTitle').value = firstLine.slice(0, 70);
+            }
+
+            // Neighborhood
+            const locMatch = raw.match(/(?:محله(?:\s*\/\s*آدرس)?|آدرس|موقعیت)\s*[:：]\s*(.+)/);
+            if (locMatch) {
+                document.getElementById('fieldNeighborhood').value = locMatch[1].replace(/\*/g, '').trim();
+            }
+
+            // Area
+            const areaMatch = text.match(/(?:متراژ)\s*[:：]?\s*(\d+)/) || text.match(/(\d+)\s*متر/);
+            if (areaMatch) {
+                document.getElementById('fieldArea').value = Number(areaMatch[1]);
+            }
+
+            // Rooms
+            const roomMatch = text.match(/(?:تعداد\s*)?(?:اتاق|خواب)\s*[:：]?\s*(\d+)/) || text.match(/(\d+)\s*خواب/);
+            if (roomMatch) {
+                const r = Math.min(4, Number(roomMatch[1]));
+                document.getElementById('fieldRooms').value = String(r);
+            }
+
+            // Build year
+            const yearMatch = text.match(/(?:سال\s*ساخت|ساخت)\s*[:：]?\s*(1[34]\d{2})/);
+            if (yearMatch) {
+                document.getElementById('fieldBuildYear').value = yearMatch[1];
+            }
+
+            // Floor
+            const floorMatch = raw.match(/(?:طبقه)\s*[:：]\s*(.+)/);
+            if (floorMatch) {
+                document.getElementById('fieldFloor').value = floorMatch[1].replace(/\*/g, '').trim();
+            }
+
+            // Prices
+            const dealType = document.querySelector('input[name="dealType"]:checked').value;
+            if (dealType === 'فروش') {
+                const totalPriceLine = raw.match(/(?:قیمت\s*کل|قیمت)\s*[:：]\s*(.+)/);
+                if (totalPriceLine) {
+                    const p = parsePersianMoney(totalPriceLine[1]);
+                    if (p > 0) document.getElementById('fieldTotalPrice').value = p;
+                }
+            } else {
+                const depLine = raw.match(/(?:رهن|ودیعه)\s*[:：]\s*(.+)/);
+                const rentLine = raw.match(/(?:اجاره(?:\s*ماهیانه)?)\s*[:：]\s*(.+)/);
+                if (depLine) document.getElementById('fieldDeposit').value = parsePersianMoney(depLine[1]);
+                if (rentLine) document.getElementById('fieldRent').value = parsePersianMoney(rentLine[1]);
+            }
+
+            // Amenities
+            document.getElementById('amenityElevator').checked = /آسانسور/.test(raw);
+            document.getElementById('amenityParking').checked = /پارکینگ/.test(raw);
+            document.getElementById('amenityStorage').checked = /انباری/.test(raw);
+
+            // Phone
+            const phoneMatch = text.match(/(09\d{9})/);
+            if (phoneMatch) {
+                document.getElementById('fieldPhone').value = phoneMatch[1];
+            }
+
+            // Source / Private Note
+            const sourceMatch = raw.match(/(?:منبع(?:\s*\/\s*املاک)?|املاک)\s*[:：]\s*(.+)/);
+            if (sourceMatch) {
+                document.getElementById('fieldPrivateNote').value = sourceMatch[1].replace(/\*/g, '').trim();
+                document.getElementById('fieldSource').value = 'املاک همکار';
+            }
+
+            // Description
+            const descMatch = raw.match(/(?:توضیحات|وضعیت\s*واحد)\s*[:：]\s*([\s\S]+)/);
+            if (descMatch) {
+                document.getElementById('fieldDescription').value = descMatch[1].replace(/\*/g, '').trim().slice(0, 400);
+            } else {
+                document.getElementById('fieldDescription').value = raw.slice(0, 350);
+            }
+
+            closeSmartImportModal();
+            showToast('اطلاعات با موفقیت استخراج و در فرم قرار گرفت!');
+        }
+
+        // ========== FORM & IMAGE LOGIC ==========
+        function togglePriceFields() {
+            const dealType = document.querySelector('input[name="dealType"]:checked').value;
+            const saleGroup = document.getElementById('salePriceGroup');
+            const rentGroup = document.getElementById('rentPriceGroup');
+            if (dealType === 'فروش') {
+                saleGroup.classList.remove('hidden');
+                rentGroup.classList.add('hidden');
+            } else {
+                saleGroup.classList.add('hidden');
+                rentGroup.classList.remove('hidden');
+            }
+        }
+
+        function handleImageUpload(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 720;
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > MAX_WIDTH) {
+                            height = Math.round(height * (MAX_WIDTH / width));
+                            width = MAX_WIDTH;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const compressed = canvas.toDataURL('image/jpeg', 0.65);
+                        uploadedImages.push(compressed);
+                        renderImagePreviews();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+            event.target.value = '';
+        }
+
+        function renderImagePreviews() {
+            const container = document.getElementById('imagePreviewContainer');
+            container.innerHTML = uploadedImages.map((src, idx) => `
+                <div class="relative shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-slate-200">
+                    <img src="${src}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removeImage(${idx})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            renderImagePreviews();
+        }
+
+        function openAddModal() {
+            document.getElementById('propertyForm').reset();
+            document.getElementById('editId').value = '';
+            document.getElementById('modalTitle').innerText = 'ثبت فایل جدید';
+            uploadedImages = [];
+            renderImagePreviews();
+            togglePriceFields();
+            document.getElementById('propertyModal').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            const p = properties.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('editId').value = p.id;
+            document.getElementById('modalTitle').innerText = 'ویرایش فایل';
+            
+            document.querySelector(`input[name="dealType"][value="${p.dealType}"]`).checked = true;
+            togglePriceFields();
+
+            document.getElementById('fieldTitle').value = p.title;
+            document.getElementById('fieldPropertyType').value = p.propertyType;
+            document.getElementById('fieldStatus').value = p.status;
+            document.getElementById('fieldNeighborhood').value = p.neighborhood;
+            document.getElementById('fieldArea').value = p.area;
+            document.getElementById('fieldRooms').value = p.rooms;
+            document.getElementById('fieldBuildYear').value = p.buildYear || '';
+            document.getElementById('fieldFloor').value = p.floor || '';
+            document.getElementById('fieldTotalPrice').value = p.totalPrice || '';
+            document.getElementById('fieldDeposit').value = p.deposit || '';
+            document.getElementById('fieldRent').value = p.rent || '';
+            document.getElementById('fieldPhone').value = p.phone || '';
+            document.getElementById('fieldSource').value = p.source;
+            document.getElementById('fieldDescription').value = p.description || '';
+            document.getElementById('fieldPrivateNote').value = p.privateNote || '';
+
+            const am = p.amenities || [];
+            document.getElementById('amenityElevator').checked = am.includes('آسانسور');
+            document.getElementById('amenityParking').checked = am.includes('پارکینگ اختصاصی') || am.includes('پارکینگ');
+            document.getElementById('amenityStorage').checked = am.includes('انباری');
+
+            uploadedImages = p.images ? [...p.images] : [];
+            renderImagePreviews();
+            document.getElementById('propertyModal').classList.remove('hidden');
+        }
+
+        function closePropertyModal() {
+            document.getElementById('propertyModal').classList.add('hidden');
+        }
+
+        function saveProperty(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editId').value;
+            const dealType = document.querySelector('input[name="dealType"]:checked').value;
+
+            const amenities = [];
+            if (document.getElementById('amenityElevator').checked) amenities.push('آسانسور');
+            if (document.getElementById('amenityParking').checked) amenities.push('پارکینگ اختصاصی');
+            if (document.getElementById('amenityStorage').checked) amenities.push('انباری');
+
+            const newProp = {
+                id: editId || 'prop-' + Date.now(),
+                dealType,
+                propertyType: document.getElementById('fieldPropertyType').value,
+                title: document.getElementById('fieldTitle').value.trim(),
+                neighborhood: document.getElementById('fieldNeighborhood').value.trim(),
+                area: Number(document.getElementById('fieldArea').value) || 0,
+                rooms: Number(document.getElementById('fieldRooms').value) || 0,
+                buildYear: document.getElementById('fieldBuildYear').value.trim(),
+                floor: document.getElementById('fieldFloor').value.trim(),
+                totalPrice: dealType === 'فروش' ? (Number(document.getElementById('fieldTotalPrice').value) || 0) : 0,
+                deposit: dealType === 'رهن و اجاره' ? (Number(document.getElementById('fieldDeposit').value) || 0) : 0,
+                rent: dealType === 'رهن و اجاره' ? (Number(document.getElementById('fieldRent').value) || 0) : 0,
+                amenities,
+                phone: document.getElementById('fieldPhone').value.trim(),
+                source: document.getElementById('fieldSource').value,
+                images: [...uploadedImages],
+                description: document.getElementById('fieldDescription').value.trim(),
+                privateNote: document.getElementById('fieldPrivateNote').value.trim(),
+                status: document.getElementById('fieldStatus').value,
+                createdAt: editId ? (properties.find(x => x.id === editId)?.createdAt || Date.now()) : Date.now()
+            };
+
+            if (editId) {
+                const idx = properties.findIndex(x => x.id === editId);
+                if (idx !== -1) properties[idx] = newProp;
+                showToast('تغییرات با موفقیت ذخیره شد');
+            } else {
+                properties.unshift(newProp);
+                showToast('فایل جدید با موفقیت ثبت شد');
+            }
+
+            saveToStorage();
+            populateNeighborhoodFilter();
+            renderProperties();
+            closePropertyModal();
+        }
+
+        // ========== DETAIL MODAL ==========
+        function openDetailModal(id) {
+            const p = properties.find(x => x.id === id);
+            if (!p) return;
+
+            const imgs = (p.images && p.images.length > 0) ? p.images : [FALLBACK_IMG];
+            document.getElementById('detailMainImage').src = imgs[0];
+
+            const thumbContainer = document.getElementById('detailThumbnails');
+            if (imgs.length > 1) {
+                thumbContainer.innerHTML = imgs.map(src => `
+                    <img src="${src}" onclick="document.getElementById('detailMainImage').src='${src}'" 
+                         class="w-12 h-12 rounded-lg object-cover border-2 border-white/80 cursor-pointer shadow">
+                `).join('');
+            } else {
+                thumbContainer.innerHTML = '';
+            }
+
+            const dealColor = p.dealType === 'فروش' ? 'bg-brand-600 text-white' : 'bg-amber-500 text-white';
+            document.getElementById('detailBadges').innerHTML = `
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${dealColor}">${p.dealType}</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/90 text-slate-800">${p.status}</span>
+            `;
+
+            document.getElementById('detailTitle').innerText = p.title;
+            document.querySelector('#detailLocation span').innerText = `نهاوند، ${p.neighborhood} (${p.propertyType})`;
+
+            const priceBox = document.getElementById('detailPriceBox');
+            if (p.dealType === 'فروش') {
+                priceBox.innerHTML = `<span class="text-xs text-brand-700 font-medium">قیمت کل:</span><span class="text-base font-extrabold text-brand-900">${formatPrice(p.totalPrice)}</span>`;
+            } else {
+                priceBox.innerHTML = `
+                    <div><span class="text-[11px] text-brand-700 block">رهن:</span><span class="text-sm font-extrabold text-brand-900">${formatPrice(p.deposit)}</span></div>
+                    <div><span class="text-[11px] text-brand-700 block">اجاره ماهیانه:</span><span class="text-sm font-extrabold text-brand-900">${p.rent > 0 ? formatPrice(p.rent) : 'بدون اجاره'}</span></div>
+                `;
+            }
+
+            document.getElementById('detailArea').innerText = `${p.area} متر`;
+            document.getElementById('detailRooms').innerText = p.rooms > 0 ? `${p.rooms} خواب` : 'بدون خواب';
+            document.getElementById('detailBuildYear').innerText = p.buildYear || 'نامشخص';
+            document.getElementById('detailFloor').innerText = p.floor || 'نامشخص';
+
+            const amEl = document.getElementById('detailAmenities');
+            if (p.amenities && p.amenities.length > 0) {
+                amEl.innerHTML = p.amenities.map(a => `
+                    <span class="text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-100 px-2.5 py-1 rounded-lg">
+                        <i class="fa-solid fa-check ml-1"></i>${a}
+                    </span>
+                `).join('');
+            } else {
+                amEl.innerHTML = '';
+            }
+
+            document.getElementById('detailDescription').innerText = p.description || 'توضیحات تکمیلی ثبت نشده است.';
+
+            const noteWrapper = document.getElementById('detailPrivateNoteWrapper');
+            if (p.privateNote) {
+                noteWrapper.classList.remove('hidden');
+                document.getElementById('detailPrivateNote').innerText = p.privateNote;
+            } else {
+                noteWrapper.classList.add('hidden');
+            }
+
+            const callBtn = document.getElementById('detailCallBtn');
+            if (p.phone) {
+                callBtn.href = `tel:${p.phone}`;
+                callBtn.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                callBtn.href = '#';
+                callBtn.classList.add('opacity-50', 'pointer-events-none');
+            }
+            document.getElementById('detailCopyBtn').onclick = () => copyForCustomer(p.id);
+
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        // Copy clean text for customer (WITHOUT owner phone or private note)
+        function copyForCustomer(id) {
+            const p = properties.find(x => x.id === id);
+            if (!p) return;
+
+            let text = `🏡 *${p.title}*\n`;
+            text += `📍 موقعیت: نهاوند، ${p.neighborhood}\n`;
+            text += `📐 متراژ: ${p.area} متر | ${p.rooms > 0 ? p.rooms + ' خواب' : 'بدون خواب'} | ${p.propertyType}\n`;
+            if (p.buildYear) text += `🏗 سال ساخت: ${p.buildYear}\n`;
+            if (p.floor) text += `🏢 طبقه: ${p.floor}\n`;
+            if (p.amenities && p.amenities.length > 0) {
+                text += `✨ امکانات: ${p.amenities.join('، ')}\n`;
+            }
+            if (p.dealType === 'فروش') {
+                text += `💰 قیمت کل: ${formatPrice(p.totalPrice)}\n`;
+            } else {
+                text += `💰 رهن: ${formatPrice(p.deposit)}\n`;
+                text += `💵 اجاره ماهیانه: ${p.rent > 0 ? formatPrice(p.rent) : 'کامل / بدون اجاره'}\n`;
+            }
+            if (p.description) {
+                text += `\n📝 توضیحات:\n${p.description}\n`;
+            }
+            text += `\nبرای هماهنگی بازدید تماس بگیرید.`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('مشخصات تمیز برای مشتری کپی شد!');
+            } catch (err) {
+                showToast('خطا در کپی متن');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Delete flow
+        function askDelete(id) {
+            deleteTargetId = id;
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+        }
+
+        function confirmDelete() {
+            if (deleteTargetId) {
+                properties = properties.filter(p => p.id !== deleteTargetId);
+                saveToStorage();
+                populateNeighborhoodFilter();
+                renderProperties();
+                showToast('فایل حذف شد');
+            }
+            closeDeleteModal();
+        }
+
+        // Settings & Backup
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function exportBackup() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(properties, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            const date = new Date().toISOString().slice(0, 10);
+            a.setAttribute("download", `nahavand-amlak-backup-${date}.json`);
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('فایل پشتیبان دانلود شد');
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        properties = parsed;
+                        saveToStorage();
+                        populateNeighborhoodFilter();
+                        renderProperties();
+                        closeSettingsModal();
+                        showToast('اطلاعات با موفقیت بازیابی شد');
+                    } else {
+                        showToast('فرمت فایل پشتیبان نامعتبر است');
+                    }
+                } catch (err) {
+                    showToast('خطا در خواندن فایل پشتیبان');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+    </script>
+</body>
+</html>
